@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fb7299">
+<title>Bili Lite · 离线归档</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='14' width='52' height='40' rx='12' fill='%23fb7299'/%3E%3Cpath d='M22 8l8 8M42 8l-8 8' stroke='%2300aeec' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M28 27v14l12-7z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--sub:#eef2f6;--fg:#181c24;--mu:#5f687a;--bd:#dce2ea;--pk:#fb7299;--bl:#00aeec;--ok:#16a34a;--wn:#d97706;--er:#dc2626;--r:14px}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#161b22;--sub:#1f2630;--fg:#eef2f7;--mu:#9aa4b4;--bd:#2b3442;--pk:#ff7ea3;--bl:#2ec4f6;--ok:#4ade80;--wn:#fbbf24;--er:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--fg)}
+[hidden]{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px calc(26px + env(safe-area-inset-bottom))}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.sp{justify-content:space-between}.mt{margin-top:10px}.mb{margin-bottom:12px}
+.mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--pk),var(--bl));display:inline-flex;align-items:center;justify-content:center;color:#fff;font:800 .8rem/1 inherit}
+.chip,.btn,.tog{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 13px;border-radius:11px;border:1px solid var(--bd);background:var(--sub);color:var(--fg);font:600 .86rem/1 inherit;text-decoration:none;cursor:pointer;user-select:none}
+.chip{border-radius:999px;background:var(--card);font-weight:500;font-variant-numeric:tabular-nums;cursor:default}
+button.chip{cursor:pointer}.btn:hover:not(:disabled),button.chip:hover{border-color:var(--bl)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.bp{background:var(--pk);border-color:var(--pk);color:#fff}.bb{border-color:var(--bl);color:var(--bl);background:#00aeec1f}
+.bd{border-color:transparent;color:var(--er);background:#dc26261f}.bd:hover:not(:disabled){border-color:var(--er)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mu)}.dot.ok{background:var(--ok)}.dot.wn{background:var(--wn)}.dot.er{background:var(--er)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:14px;box-shadow:0 2px 10px #0001;margin-bottom:12px}
+.box{padding:10px 12px;border-radius:11px;font-size:.85rem;border:1px solid var(--bd);background:var(--sub);word-break:break-word}
+.box.bl{border-color:var(--bl);background:#00aeec1c}.box.wn{border-color:var(--wn);background:#d9770622;font-variant-numeric:tabular-nums}
+.box.ok{border-color:var(--ok);background:#16a34a1f;color:var(--ok)}.box.er{border-color:var(--er);background:#dc26261f;color:var(--er)}
+.lbl{display:block;font-size:.83rem;font-weight:600;color:var(--mu);margin-bottom:6px}
+textarea{width:100%;min-height:76px;resize:vertical;padding:10px;border-radius:11px;border:1.5px solid var(--bd);background:var(--sub);color:var(--fg);font:inherit;outline:none}
+textarea:focus{border-color:var(--pk);box-shadow:0 0 0 3px #fb729926}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(min-width:600px){.presets{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.po{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:54px;padding:7px 10px;border-radius:11px;border:1.5px solid var(--bd);background:var(--sub);cursor:pointer}
+.po input{position:absolute;opacity:0;pointer-events:none}.po:has(input:checked){border-color:var(--pk);background:#fb729922}
+.po:has(input:focus-visible){outline:2px solid var(--bl);outline-offset:2px}
+.pt{font-size:.88rem;font-weight:700}.ps{font-size:.72rem;color:var(--mu)}
+.tog{font-weight:500}.tog input{width:17px;height:17px;accent-color:var(--bl);margin:0}.tog:has(input:disabled){opacity:.5;cursor:not-allowed}
+.macts{display:grid;grid-template-columns:1fr 1.35fr;gap:10px;margin-top:12px}
+.bold{font-weight:700;word-break:break-word}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px;font-size:.79rem;color:var(--mu);font-variant-numeric:tabular-nums}
+.pv-note{margin-top:6px;font-size:.78rem;color:var(--wn);font-weight:600}
+h2,h3{margin:0;font-size:.98rem}
+.empty{text-align:center;padding:24px 12px;color:var(--mu);font-size:.88rem;background:var(--card);border:1px dashed var(--bd);border-radius:var(--r)}
+.thead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.bdg{flex:0 0 auto;padding:2px 9px;border-radius:999px;font-size:.74rem;font-weight:700;background:var(--sub);color:var(--mu)}
+.bdg.bl{background:#00aeec22;color:var(--bl)}.bdg.ok{background:#16a34a22;color:var(--ok)}.bdg.er{background:#dc262622;color:var(--er)}.bdg.wn{background:#d9770624;color:var(--wn)}
+.track{height:8px;border-radius:999px;background:var(--sub);overflow:hidden;margin:9px 0 6px}
+.fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--pk),var(--bl));transition:width .25s}
+.fill.ok{background:var(--ok)}.fill.er{background:var(--er)}.fill.pulse{width:100%;animation:pl 1.2s ease-in-out infinite}
+@keyframes pl{0%,100%{opacity:.35}50%{opacity:.85}}
+dialog{width:min(480px,calc(100vw - 24px));border:1px solid var(--bd);border-radius:16px;background:var(--card);color:var(--fg);padding:16px;box-shadow:0 16px 40px #0005}
+dialog::backdrop{background:#0a0e168f;backdrop-filter:blur(3px)}
+footer{margin-top:18px;font-size:.76rem;color:var(--mu);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="row sp mb">
+<div class="row bold"><span class="mark" aria-hidden="true">BL</span><span>Bili Lite</span></div>
+<div class="row">
+<span class="chip" title="可用磁盘空间"><span class="dot" id="diskDot"></span><span id="diskText">磁盘 --</span></span>
+<button type="button" class="chip" id="ckBtn" aria-haspopup="dialog"><span class="dot" id="ckDot"></span><span id="ckText">Cookie 未配置</span></button>
+</div>
+</header>
+<div class="box wn row sp mb" id="cdBanner" role="status" hidden><span>触发 B 站 412 风控，冷却中…</span><strong id="cdTimer">00:00</strong></div>
+<main>
+<section class="card" aria-label="创建下载任务">
+<label class="lbl" for="urlIn">视频链接或分享文案</label>
+<textarea id="urlIn" autocomplete="off" spellcheck="false" placeholder="粘贴 B 站分享文案、b23.tv、bili2233.cn、bilibili.com 或 BV 号…"></textarea>
+<div class="row mt"><button type="button" class="btn" id="pasteBtn">粘贴</button><button type="button" class="btn" id="clearBtn">清空</button></div>
+<div class="presets" role="radiogroup" aria-label="清晰度预设">
+<label class="po"><input type="radio" name="preset" value="1080p_avc" checked><span class="pt">1080P AVC</span><span class="ps">推荐·省流兼容</span></label>
+<label class="po"><input type="radio" name="preset" value="720p"><span class="pt">720P</span><span class="ps">轻量快速</span></label>
+<label class="po"><input type="radio" name="preset" value="best"><span class="pt">最高 / 4K</span><span class="ps">最高/4K·需Cookie</span></label>
+<label class="po"><input type="radio" name="preset" value="audio_m4a"><span class="pt">仅音频 M4A</span><span class="ps">原声提取</span></label>
+</div>
+<div class="row mt">
+<label class="tog"><input type="checkbox" id="subOpt"><span>内封字幕</span></label>
+<label class="tog" title="仅「最高 / 4K」预设可用"><input type="checkbox" id="hevcOpt" disabled><span>苹果 HEVC 标签</span></label>
+</div>
+<div class="macts"><button type="button" class="btn bb" id="probeBtn">解析预览</button><button type="button" class="btn bp" id="startBtn">开始下载</button></div>
+<div class="box bl mt" id="pvBox" hidden><div class="bold" id="pvTitle"></div><div class="meta" id="pvMeta"></div><div class="pv-note" id="pvNote" hidden></div></div>
+<div class="box mt" id="msgBox" role="alert" hidden></div>
+</section>
+<section aria-label="下载任务列表">
+<div class="row sp mb"><h2>任务列表</h2><span class="meta"><span class="dot" id="connDot"></span><span id="connText">连接中…</span></span></div>
+<div id="taskList"></div>
+</section>
+</main>
+<footer>仅限个人合法离线归档本人投稿、已获授权或开源协议素材。仅拉取标准未加密 DASH 原流（无 App 导出角标），不含 DRM 破解、付费/地区绕过及版权水印去除。</footer>
+</div>
+<dialog id="ckDlg" aria-labelledby="ckTitle">
+<div class="row sp mb"><h3 id="ckTitle">Cookie 设置</h3><button type="button" class="btn" id="closeCk">关闭</button></div>
+<div class="box bl mb">只写不回显，文件 chmod 600 仅存 VPS 本地。支持粘贴 Netscape cookies.txt 或单行 SESSDATA=...</div>
+<label class="lbl" for="ckIn">新 Cookie 内容</label>
+<textarea id="ckIn" autocomplete="off" spellcheck="false" placeholder="# Netscape HTTP Cookie File 或单行 SESSDATA=..."></textarea>
+<div class="box mt" id="ckMsg" role="alert" hidden></div>
+<div class="row sp mt"><button type="button" class="btn bd" id="delCk">清除 Cookie</button><button type="button" class="btn bp" id="saveCk">保存</button></div>
+</dialog>
+<script>
+(() => {
+"use strict";
+const $ = (i) => document.getElementById(i);
+const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = String(x); return n; };
+const S = { m: new Map(), cd: 0, es: null, r: 1000, rt: 0, pt: 0, mt: 0 };
+const SM = { queued: ["排队中", "wn", 1], pending: ["排队中", "wn", 1], probing: ["解析中", "bl", 1], downloading: ["下载中", "bl", 1], muxing: ["封装中", "bl", 1], merging: ["封装中", "bl", 1], processing: ["处理中", "bl", 1], postprocessing: ["封装中", "bl", 1], completed: ["已完成", "ok", 2], done: ["已完成", "ok", 2], finished: ["已完成", "ok", 2], failed: ["失败", "er", 0], error: ["失败", "er", 0], cancelled: ["已取消", "", 0], canceled: ["已取消", "", 0], expired: ["已过期", "", 0] };
+const PL = { "1080p_avc": "1080P AVC", "720p": "720P", best: "最高/4K", audio_m4a: "M4A" };
+const nowS = () => Math.floor(Date.now() / 1000);
+const toSec = (v) => { if (v == null || v === "") return 0; const n = Number(v); if (n > 0 && Number.isFinite(n)) return n > 1e12 ? Math.floor(n / 1000) : Math.floor(n); const m = Date.parse(String(v)); return Number.isFinite(m) ? Math.floor(m / 1000) : 0; };
+const fB = (v) => { let b = Number(v), i = 0; if (v == null || !Number.isFinite(b) || b < 0) return ""; const u = ["B", "KB", "MB", "GB", "TB"]; while (b >= 1024 && i < 4) { b /= 1024; i++; } return (i ? b.toFixed(b >= 100 ? 0 : 1) : Math.round(b)) + " " + u[i]; };
+const fD = (v) => { if (v == null || !Number.isFinite(Number(v))) return ""; const s = Math.max(0, Math.floor(Number(v))), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), p = (x) => String(x).padStart(2, "0"); return h ? `${h}:${p(m)}:${p(s % 60)}` : `${p(m)}:${p(s % 60)}`; };
+const fT = (ep) => { const d = ep - nowS(); if (d <= 0) return "即将清理"; const h = Math.floor(d / 3600), m = Math.floor((d % 3600) / 60); return h ? `剩余 ${h} 时 ${m} 分` : m ? `剩余 ${m} 分` : `剩余 ${d} 秒`; };
+const msg = (n, t, k) => { n.textContent = t; n.className = "box mt" + (k ? " " + k : ""); n.hidden = !t; };
+const flash = (t, k, ms) => { clearTimeout(S.mt); msg($("msgBox"), t, k); if (t && ms) S.mt = setTimeout(() => { $("msgBox").hidden = true; }, ms); };
+const conn = (t, c) => { $("connText").textContent = t; $("connDot").className = "dot" + (c ? " " + c : ""); };
+const drawCd = () => { const l = S.cd - nowS(); $("cdBanner").hidden = l <= 0; if (l > 0) $("cdTimer").textContent = fD(l); };
+const getPreset = () => document.querySelector('input[name="preset"]:checked')?.value || "1080p_avc";
+const syncHevc = () => { const ok = getPreset() === "best"; $("hevcOpt").disabled = !ok; if (!ok) $("hevcOpt").checked = false; };
+const meta = (o) => {
+  const s = o?.status && typeof o.status === "object" ? o.status : o;
+  if (!s || typeof s !== "object") return;
+  if (typeof s.disk_free_mb === "number" && Number.isFinite(s.disk_free_mb)) {
+    const m = s.disk_free_mb, floor = typeof s.min_free_mb === "number" ? s.min_free_mb : 2048;
+    $("diskText").textContent = m >= 1024 ? `磁盘 ${(m / 1024).toFixed(1)} GB` : `磁盘 ${Math.round(m)} MB`;
+    $("diskDot").className = "dot " + (m < floor ? "er" : m < floor * 1.5 ? "wn" : "ok");
+  }
+  const ck = s.cookie_configured ?? s.has_cookie ?? s.configured;
+  if (typeof ck === "boolean") { $("ckText").textContent = ck ? "Cookie 已配置" : "Cookie 未配置"; $("ckDot").className = ck ? "dot ok" : "dot"; }
+  if ("cooldown_until" in s) { S.cd = toSec(s.cooldown_until); drawCd(); }
+  else if (typeof s.cooldown_seconds === "number" && s.cooldown_seconds > 0) { S.cd = nowS() + Math.ceil(s.cooldown_seconds); drawCd(); }
+};
+async function api(u, o) {
+  const r = await fetch(u, o); let d = null;
+  try { d = (r.headers.get("content-type") || "").includes("json") ? await r.json() : { message: (await r.text()).slice(0, 220) }; } catch (_) {}
+  meta(d);
+  if (!r.ok) { const e = new Error(String((typeof d === "string" && d) || (typeof d?.detail === "string" && d.detail) || d?.detail?.[0]?.msg || d?.error || d?.message || `HTTP ${r.status}`)); e.status = r.status; throw e; }
+  return d;
+}
+const post = (u, b) => api(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) });
+const upsert = (raw) => { const t = raw?.task?.id ? raw.task : raw; if (!t?.id) return; const id = String(t.id); t.deleted || t.status === "deleted" ? S.m.delete(id) : S.m.set(id, { ...(S.m.get(id) || {}), ...t }); };
+const setList = (a) => { if (Array.isArray(a)) { S.m.clear(); a.forEach(upsert); } };
+function render() {
+  const box = $("taskList");
+  const list = [...S.m.values()].sort((a, b) => (toSec(b.created_at) - toSec(a.created_at)) || String(b.id).localeCompare(String(a.id)));
+  if (!list.length) return box.replaceChildren(el("div", "empty", "暂无任务，粘贴 B 站链接或分享文案即可开始"));
+  const f = document.createDocumentFragment();
+  for (const t of list) {
+    const id = String(t.id), k = String(t.status || "queued").toLowerCase();
+    const [lb, bc, ph] = SM[k] || [k, "", 0], act = ph === 1, done = ph === 2;
+    const card = el("article", "card"), hd = el("div", "thead");
+    hd.append(el("div", "bold", t.title || t.filename || t.url || `#${id.slice(0, 8)}`), el("span", "bdg" + (bc ? " " + bc : ""), lb));
+    const rp = t.progress ?? t.percent, hasP = rp != null && Number.isFinite(Number(rp)), pct = done ? 100 : (hasP ? Math.max(0, Math.min(100, Number(rp))) : 0);
+    const tr = el("div", "track"), fi = el("div", "fill");
+    if (done) { fi.classList.add("ok"); fi.style.width = "100%"; }
+    else if (k === "failed" || k === "error") { fi.classList.add("er"); fi.style.width = (pct || 100) + "%"; }
+    else if (/^(muxing|merging|processing|postprocessing|probing)$/.test(k)) fi.classList.add("pulse");
+    else fi.style.width = pct.toFixed(1) + "%";
+    tr.append(fi);
+    const mt = el("div", "meta"), szv = t.filesize_bytes ?? t.file_size ?? t.size_bytes ?? t.filesize;
+    const spd = typeof t.speed === "string" ? t.speed : (t.speed_bps ? fB(t.speed_bps) + "/s" : "");
+    const eta = typeof t.eta === "string" ? t.eta : (t.eta_seconds != null ? fD(t.eta_seconds) : "");
+    [t.preset && (PL[t.preset] || t.preset), act && hasP && `${pct.toFixed(1)}%`, act && spd, act && eta && `ETA ${eta}`, typeof szv === "string" ? szv : fB(szv), t.uploader && `UP: ${t.uploader}`].filter(Boolean).forEach((x) => mt.append(el("span", "", x)));
+    const exp = toSec(t.expires_at);
+    if (done && exp) { const sp = el("span", "", fT(exp)); sp.dataset.exp = String(exp); mt.append(sp); }
+    const ac = el("div", "row mt"), btn = (c, tx, fn) => { const b = el("button", "btn " + c, tx); b.type = "button"; b.onclick = () => fn(id, b); return b; };
+    if (done) { const a = el("a", "btn bp", "保存到本地"); a.href = `/api/files/${encodeURIComponent(id)}`; a.setAttribute("download", t.filename ? String(t.filename) : ""); ac.append(a, btn("bd", "删除", delT)); }
+    else ac.append(act ? btn("bd", "取消", canT) : btn("", "删除", delT));
+    card.append(hd, tr, mt);
+    if (t.error) card.append(el("div", "box er mt", t.error));
+    card.append(ac); f.append(card);
+  }
+  box.replaceChildren(f);
+}
+const pull = async () => { try { const d = await api("/api/tasks", { cache: "no-store" }); setList(Array.isArray(d) ? d : d?.tasks); render(); } catch (_) { conn("同步失败", "er"); } };
+const stopP = () => { if (S.pt) { clearInterval(S.pt); S.pt = 0; } };
+const startP = () => { if (!S.pt) { pull(); S.pt = setInterval(pull, 3000); } };
+function connect() {
+  clearTimeout(S.rt);
+  if (S.es) { try { S.es.close(); } catch (_) {} S.es = null; }
+  if (typeof EventSource === "undefined") { conn("轮询模式", "wn"); return startP(); }
+  conn("连接中…", "wn");
+  const es = new EventSource("/api/events"); S.es = es;
+  const on = (ev, fn) => es.addEventListener(ev, (e) => { if (e.data) try { fn(JSON.parse(e.data)); } catch (_) {} });
+  es.onopen = () => { S.r = 1000; stopP(); conn("实时连接", "ok"); };
+  on("snapshot", (p) => { meta(p); setList(Array.isArray(p) ? p : p?.tasks); render(); });
+  on("task", (p) => { meta(p); upsert(p); render(); });
+  on("ping", meta);
+  es.onerror = () => { try { es.close(); } catch (_) {} if (S.es === es) S.es = null; conn("轮询降级", "wn"); startP(); S.rt = setTimeout(connect, S.r); S.r = Math.min(30000, S.r * 2); };
+}
+const showPv = (info) => {
+  const b = $("pvBox"), note = $("pvNote");
+  if (!info) { b.hidden = true; note.hidden = true; return; }
+  $("pvTitle").textContent = info.title || "未命名视频";
+  const m = $("pvMeta"); m.replaceChildren();
+  const vid = (info.id ?? info.bvid) || info.bvid;
+  [info.uploader || info.author || info.channel, info.duration_string || fD(info.duration), vid, info.filesize_approx && `预估 ${fB(info.filesize_approx)}`]
+    .map((v, i) => v && (i === 0 ? `UP 主：${v}` : i === 1 ? `时长：${v}` : v)).filter(Boolean).forEach((x) => m.append(el("span", "", x)));
+  note.textContent = info.is_playlist ? "合集链接将默认仅下载当前单 P" : "";
+  note.hidden = !info.is_playlist;
+  b.hidden = false;
+};
+const busy = async (id, tx, fn) => { const b = $(id); if (b.disabled) return; const old = b.textContent; b.disabled = true; b.textContent = tx; try { await fn(); } finally { b.disabled = false; b.textContent = old; } };
+const readUrl = () => { const u = $("urlIn").value.trim(); if (!u) { flash("请先粘贴 B 站链接或分享文案", "er", 3000); $("urlIn").focus(); } return u; };
+const probe = () => busy("probeBtn", "解析中…", async () => { const url = readUrl(); if (!url) return; flash("", ""); try { showPv(await post("/api/probe", { input: url })); } catch (e) { showPv(null); flash(e.message, "er", 6000); } });
+const start = () => busy("startBtn", "提交中…", async () => {
+  const url = readUrl(); if (!url) return;
+  const preset = getPreset();
+  flash("", "");
+  try { upsert(await post("/api/tasks", { input: url, preset, subtitles: $("subOpt").checked, apple_hevc_tag: $("hevcOpt").checked })); render(); flash("已加入下载队列", "ok", 2500); }
+  catch (e) { flash(e.message, "er", 6000); }
+});
+async function delT(id, b) { b.disabled = true; try { await api(`/api/tasks/${encodeURIComponent(id)}`, { method: "DELETE" }); S.m.delete(id); render(); } catch (e) { b.disabled = false; flash(e.message, "er", 5000); } }
+async function canT(id, b) { b.disabled = true; b.textContent = "取消中…"; try { await api(`/api/tasks/${encodeURIComponent(id)}`, { method: "DELETE" }); if (!S.es) pull(); } catch (e) { b.disabled = false; b.textContent = "取消"; flash(e.message, "er", 5000); } }
+const dlg = (o) => { $("ckIn").value = ""; msg($("ckMsg"), "", ""); const d = $("ckDlg"); o ? (d.showModal ? d.showModal() : d.setAttribute("open", "")) : (d.close ? d.close() : d.removeAttribute("open")); };
+$("pasteBtn").onclick = async () => {
+  if (!navigator.clipboard?.readText) { $("urlIn").focus(); return flash("不支持自动读取剪贴板，请手动粘贴", "", 3500); }
+  try { const t = (await navigator.clipboard.readText() || "").trim(); if (!t) return flash("剪贴板为空", "", 2200); $("urlIn").value = t; showPv(null); flash("已粘贴", "ok", 1800); }
+  catch (_) { $("urlIn").focus(); flash("剪贴板读取被拒绝，请手动粘贴", "", 3500); }
+};
+$("clearBtn").onclick = () => { $("urlIn").value = ""; showPv(null); flash("", ""); $("urlIn").focus(); };
+$("probeBtn").onclick = probe;
+$("startBtn").onclick = start;
+$("urlIn").onkeydown = (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); start(); } };
+document.querySelectorAll('input[name="preset"]').forEach((r) => r.addEventListener("change", syncHevc));
+$("ckBtn").onclick = () => dlg(true);
+$("closeCk").onclick = () => dlg(false);
+$("ckDlg").onclick = (e) => { if (e.target === $("ckDlg")) dlg(false); };
+$("saveCk").onclick = () => busy("saveCk", "保存中…", async () => {
+  const raw = $("ckIn").value.trim();
+  if (!raw) return msg($("ckMsg"), "请先粘贴 cookies.txt 或单行 SESSDATA=...", "er");
+  try {
+    const d = await post("/api/cookie", { cookies_txt: raw });
+    $("ckIn").value = ""; meta({ cookie_configured: true, ...(d || {}) }); msg($("ckMsg"), "已保存（只写不回显）", "ok"); setTimeout(() => dlg(false), 700);
+  } catch (e) { msg($("ckMsg"), e.message, "er"); }
+});
+$("delCk").onclick = () => busy("delCk", "清除中…", async () => {
+  try { const d = await api("/api/cookie", { method: "DELETE" }); $("ckIn").value = ""; meta({ cookie_configured: false, ...(d || {}) }); msg($("ckMsg"), "已清除本地 Cookie", "ok"); }
+  catch (e) { msg($("ckMsg"), e.message, "er"); }
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !S.es) connect(); });
+syncHevc(); render(); connect();
+setInterval(() => { drawCd(); document.querySelectorAll("[data-exp]").forEach((n) => { const e = Number(n.dataset.exp); if (e > 0) n.textContent = fT(e); }); }, 1000);
+const q = new URLSearchParams(location.search), shared = q.get("url");
+if (shared && shared.trim()) { $("urlIn").value = shared.trim(); q.delete("url"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); probe(); }
+})();
+</script>
+</body>
+</html>
