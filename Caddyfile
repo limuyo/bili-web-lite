@@ -1,0 +1,23 @@
+{$DOMAIN::80} {
+	@not_sse not path /api/events
+	encode @not_sse zstd gzip
+
+	basic_auth * {
+		{$ACCESS_USER:admin} {$ACCESS_PASS_HASH}
+	}
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'"
+		-Server
+	}
+
+	@sse path /api/events
+	reverse_proxy @sse 172.29.0.20:8080 {
+		flush_interval -1
+	}
+
+	reverse_proxy 172.29.0.20:8080
+}

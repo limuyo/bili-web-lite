@@ -1,0 +1,93 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: bili-backend
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    tmpfs:
+      - /tmp:size=64m,nosuid,nodev
+    environment:
+      - DATA_DIR=/data/downloads
+      - COOKIE_FILE=/data/secrets/cookies.txt
+      - HOME=/tmp
+      - XDG_CACHE_HOME=/tmp/.cache
+      - FILE_TTL_MINUTES=${FILE_TTL_MINUTES:-120}
+      - MIN_FREE_MB=${MIN_FREE_MB:-2048}
+      - MAX_FILESIZE_MB=${MAX_FILESIZE_MB:-2048}
+      - COOLDOWN_412_SECONDS=${COOLDOWN_412_SECONDS:-300}
+      - TZ=${TZ:-Asia/Shanghai}
+    volumes:
+      - ./data/downloads:/data/downloads
+      - ./secrets:/data/secrets
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python3",
+          "-c",
+          "import sys, urllib.request; r = urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3); sys.exit(0 if 200 <= r.status < 300 else 1)"
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 10s
+    networks:
+      bili_net:
+        ipv4_address: 172.29.0.20
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    image: caddy:2.8-alpine
+    container_name: bili-caddy
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    environment:
+      - DOMAIN=${DOMAIN:-:80}
+      - ACCESS_USER=${ACCESS_USER:-admin}
+      - ACCESS_PASS_HASH=${ACCESS_PASS_HASH:?ACCESS_PASS_HASH is required}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      bili_net:
+        ipv4_address: 172.29.0.10
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  bili_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.29.0.0/24
+
+volumes:
+  caddy_data:
+  caddy_config:
